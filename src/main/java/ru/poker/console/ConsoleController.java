@@ -21,7 +21,6 @@ public class ConsoleController {
 
     public void run() {
         Scanner scanner = new Scanner(System.in);
-        // Зерно 42L дает фиксированную последовательность карт
         Random random = new Random(42L);
 
         Player human = new Player(0, "Вы", 1000);

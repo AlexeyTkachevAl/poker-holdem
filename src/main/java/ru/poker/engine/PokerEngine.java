@@ -136,6 +136,12 @@ public class PokerEngine {
         boolean roundDone = false;
 
         while (!roundDone && safety++ < 1000) {
+            // Если остался только один активный игрок (или все сбросили) — торговля окончена
+            if (countActive() <= 1) {
+                roundDone = true;
+                break;
+            }
+
             Player p = game.getPlayers().get(idx);
             if (p.getStatus() == PlayerStatus.ACTIVE) {
                 Action action = strategies.get(p.getId()).decide(p, game);
@@ -146,11 +152,8 @@ public class PokerEngine {
                 }
             }
             idx = (idx + 1) % n;
-            // Раунд завершён, если все активные уравняли ставку и сходили
+
             if (allActiveMatched() && actedSinceLastRaise >= countActive()) {
-                roundDone = true;
-            }
-            if (countActive() <= 1) {
                 roundDone = true;
             }
         }

@@ -14,19 +14,12 @@ public final class HandEvaluator {
 
     private HandEvaluator() {}
 
-    /**
-     * Выбирает лучшую комбинацию из семи карт.
-     * @param cards ровно 7 карт
-     * @return результат оценки
-     * @throws IllegalArgumentException если карт не 7
-     */
     public static HandResult evaluate(List<Card> cards) {
         if (cards.size() != 7) {
             throw new IllegalArgumentException("Ожидалось 7 карт, получено " + cards.size());
         }
 
         HandResult best = null;
-        // Перебираем все 21 сочетание по 5 карт
         for (int a = 0; a < 7; a++)
             for (int b = a + 1; b < 7; b++)
                 for (int c = b + 1; c < 7; c++)
@@ -43,13 +36,9 @@ public final class HandEvaluator {
         return best;
     }
 
-    /**
-     * Оценивает ровно 5 карт.
-     */
     static HandResult evaluateFive(List<Card> hand) {
-        // Сортируем карты от старшей к младшей
         List<Card> sorted = new ArrayList<>(hand);
-        sorted.sort(Collections.reverseOrder());
+        sorted.sort(Collections.reverseOrder()); // от старшей к младшей
 
         // Считаем частоту каждого достоинства
         Map<Integer, Integer> freq = new TreeMap<>(Collections.reverseOrder());
@@ -58,24 +47,27 @@ public final class HandEvaluator {
         }
 
         boolean flush = sorted.stream().map(Card::getSuit).distinct().count() == 1;
-        List<Integer> values = new ArrayList<>();
-        for (Card c : sorted) values.add(c.getRank().getValue());
-        int straightHigh = straightHigh(values);
+        int straightHigh = straightHigh(sorted);
 
         // 1. Стрит-флеш / Роял-флеш
         if (flush && straightHigh > 0) {
             if (straightHigh == 14) {
-                return new HandResult(HandRank.ROYAL_FLUSH, List.of(14));
+                // Берем 5 старших карт для вывода
+                return new HandResult(HandRank.ROYAL_FLUSH, sorted.subList(0, 5));
             }
-            return new HandResult(HandRank.STRAIGHT_FLUSH, List.of(straightHigh));
+            return new HandResult(HandRank.STRAIGHT_FLUSH, sorted.subList(0, 5));
         }
 
         // 2. Каре
         int four = valueWithFreq(freq, 4);
         if (four > 0) {
-            List<Integer> tb = new ArrayList<>();
-            tb.add(four);
-            for (int v : freq.keySet()) if (v != four) tb.add(v);
+            List<Card> tb = new ArrayList<>();
+            for (Card c : sorted) {
+                if (c.getRank().getValue() == four) tb.add(0, c); // сначала каре
+            }
+            for (Card c : sorted) {
+                if (c.getRank().getValue() != four) { tb.add(c); break; } // потом кикер
+            }
             return new HandResult(HandRank.FOUR_OF_A_KIND, tb);
         }
 
@@ -83,24 +75,42 @@ public final class HandEvaluator {
         int three = valueWithFreq(freq, 3);
         int two = valueWithFreq(freq, 2);
         if (three > 0 && two > 0) {
-            return new HandResult(HandRank.FULL_HOUSE, List.of(three, two));
+            List<Card> tb = new ArrayList<>();
+            for (Card c : sorted) if (c.getRank().getValue() == three) tb.add(c);
+            for (Card c : sorted) if (c.getRank().getValue() == two) tb.add(c);
+            return new HandResult(HandRank.FULL_HOUSE, tb);
         }
 
         // 4. Флеш
         if (flush) {
-            return new HandResult(HandRank.FLUSH, values);
+            return new HandResult(HandRank.FLUSH, sorted);
         }
 
         // 5. Стрит
         if (straightHigh > 0) {
-            return new HandResult(HandRank.STRAIGHT, List.of(straightHigh));
+            List<Card> tb = new ArrayList<>();
+            // Для стрита берем по одной карте каждого достоинства
+            List<Integer> used = new ArrayList<>();
+            for (Card c : sorted) {
+                if (!used.contains(c.getRank().getValue()) && used.size() < 5) {
+                    tb.add(c);
+                    used.add(c.getRank().getValue());
+                }
+            }
+            return new HandResult(HandRank.STRAIGHT, tb);
         }
 
         // 6. Тройка
         if (three > 0) {
-            List<Integer> tb = new ArrayList<>();
-            tb.add(three);
-            for (int v : freq.keySet()) if (v != three) tb.add(v);
+            List<Card> tb = new ArrayList<>();
+            for (Card c : sorted) if (c.getRank().getValue() == three) tb.add(c);
+            int kickers = 0;
+            for (Card c : sorted) {
+                if (c.getRank().getValue() != three && kickers < 2) {
+                    tb.add(c);
+                    kickers++;
+                }
+            }
             return new HandResult(HandRank.THREE_OF_A_KIND, tb);
         }
 
@@ -113,35 +123,44 @@ public final class HandEvaluator {
             Collections.sort(pairs, Collections.reverseOrder());
             int p1 = pairs.get(0);
             int p2 = pairs.get(1);
-            int kicker = 0;
-            for (int v : freq.keySet()) {
-                if (v != p1 && v != p2) { kicker = v; break; }
+            List<Card> tb = new ArrayList<>();
+            for (Card c : sorted) if (c.getRank().getValue() == p1) tb.add(c);
+            for (Card c : sorted) if (c.getRank().getValue() == p2) tb.add(c);
+            for (Card c : sorted) {
+                if (c.getRank().getValue() != p1 && c.getRank().getValue() != p2) {
+                    tb.add(c);
+                    break;
+                }
             }
-            return new HandResult(HandRank.TWO_PAIR, List.of(p1, p2, kicker));
+            return new HandResult(HandRank.TWO_PAIR, tb);
         }
 
         // 8. Пара
         if (two > 0) {
-            List<Integer> tb = new ArrayList<>();
-            tb.add(two);
-            for (int v : freq.keySet()) if (v != two) tb.add(v);
+            List<Card> tb = new ArrayList<>();
+            for (Card c : sorted) if (c.getRank().getValue() == two) tb.add(c);
+            int kickers = 0;
+            for (Card c : sorted) {
+                if (c.getRank().getValue() != two && kickers < 3) {
+                    tb.add(c);
+                    kickers++;
+                }
+            }
             return new HandResult(HandRank.ONE_PAIR, tb);
         }
 
         // 9. Старшая карта
-        return new HandResult(HandRank.HIGH_CARD, values);
+        return new HandResult(HandRank.HIGH_CARD, sorted);
     }
 
-    /**
-     * Возвращает значение старшей карты стрита (A-2-3-4-5 даёт 5, не 14), иначе 0.
-     */
-    private static int straightHigh(List<Integer> values) {
+    private static int straightHigh(List<Card> sorted) {
         List<Integer> distinct = new ArrayList<>();
-        for (int v : values) if (!distinct.contains(v)) distinct.add(v);
-        Collections.sort(distinct, Collections.reverseOrder());
+        for (Card c : sorted) {
+            int v = c.getRank().getValue();
+            if (!distinct.contains(v)) distinct.add(v);
+        }
         if (distinct.size() < 5) return 0;
 
-        // Проверка обычного стрита
         for (int i = 0; i + 4 < distinct.size(); i++) {
             if (distinct.get(i) - 1 == distinct.get(i + 1)
                     && distinct.get(i + 1) - 1 == distinct.get(i + 2)
@@ -150,7 +169,6 @@ public final class HandEvaluator {
                 return distinct.get(i);
             }
         }
-        // Колесо A-2-3-4-5 (туз играет как 1)
         List<Integer> wheel = List.of(14, 5, 4, 3, 2);
         if (distinct.containsAll(wheel)) return 5;
         return 0;
