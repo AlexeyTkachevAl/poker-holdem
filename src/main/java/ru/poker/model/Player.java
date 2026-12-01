@@ -92,6 +92,18 @@ public class Player {
         return status == PlayerStatus.ACTIVE;
     }
 
+    /**
+     * Восстанавливает ставки из сохранённого состояния (для JSON-загрузки).
+     * Не меняет стек и статус — только поля ставок.
+     *
+     * @param currentBet     ставка в текущем раунде
+     * @param totalBetInHand суммарный вклад в банк за раздачу
+     */
+    public void restoreBets(int currentBet, int totalBetInHand) {
+        this.currentBet = currentBet;
+        this.totalBetInHand = totalBetInHand;
+    }
+
     @Override
     public String toString() {
         return name + "(стек=" + stack + ", ставка=" + currentBet + ")";
