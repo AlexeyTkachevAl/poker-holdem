@@ -48,7 +48,6 @@ class CardTest {
     void sameRankComparedBySuitDeterministically() {
         Card clubs = new Card(Rank.SEVEN, Suit.CLUBS);
         Card spades = new Card(Rank.SEVEN, Suit.SPADES);
-        // порядок мастей задан порядком объявления в enum Suit
         assertTrue(clubs.compareTo(spades) < 0);
     }
 
