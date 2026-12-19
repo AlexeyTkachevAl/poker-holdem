@@ -9,8 +9,7 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Движок Техасского холдема. Не пишет в консоль: возвращает события
- * через {@link #getEvents()} и состояние через {@link #getGame()}.
+ * Движок Техасского холдема
  */
 public class PokerEngine {
 
@@ -136,7 +135,6 @@ public class PokerEngine {
         boolean roundDone = false;
 
         while (!roundDone && safety++ < 1000) {
-            // Если остался только один активный игрок (или все сбросили) — торговля окончена
             if (countActive() <= 1) {
                 roundDone = true;
                 break;
@@ -169,11 +167,11 @@ public class PokerEngine {
     }
 
     /**
-     * Применяет действие. Недопустимое действие бросает {@link IllegalStateException}.
+     * Применяет действие. Недопустимое действие бросает {@link GameException}.
      */
     public void applyAction(Player p, Action action) {
         if (p.getStatus() != PlayerStatus.ACTIVE) {
-            throw new IllegalStateException("Игрок " + p.getName() + " не может действовать");
+            throw new GameException("Игрок " + p.getName() + " не может действовать");
         }
         switch (action.type()) {
             case FOLD -> {
@@ -182,7 +180,7 @@ public class PokerEngine {
             }
             case CHECK -> {
                 if (p.getCurrentBet() < game.getCurrentBet()) {
-                    throw new IllegalStateException("Нельзя чекнуть: есть ставка " + game.getCurrentBet());
+                    throw new GameException("Нельзя чекнуть: есть ставка " + game.getCurrentBet());
                 }
                 emit(p.getName() + " чек");
             }
@@ -194,7 +192,7 @@ public class PokerEngine {
             case RAISE -> {
                 int newLevel = action.amount();
                 if (newLevel < game.getCurrentBet() + game.getMinRaise()) {
-                    throw new IllegalStateException(
+                    throw new GameException(
                             "Минимальное повышение до " + (game.getCurrentBet() + game.getMinRaise())
                                     + ", запрошено " + newLevel);
                 }

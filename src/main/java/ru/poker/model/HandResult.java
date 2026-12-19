@@ -3,8 +3,7 @@ package ru.poker.model;
 import java.util.List;
 
 /**
- * Результат оценки руки: категория и упорядоченный список «кикеров»
- * (карт, по которым разрешается равенство внутри категории).
+ * Результат оценки руки: категория и упорядоченный список кикеров
  */
 public final class HandResult implements Comparable<HandResult> {
 
@@ -37,7 +36,6 @@ public final class HandResult implements Comparable<HandResult> {
         if (cmp != 0) return cmp;
 
         for (int i = 0; i < Math.min(tiebreakers.size(), o.tiebreakers.size()); i++) {
-            // Сравниваем карты по их достоинству (метод compareTo из Card)
             cmp = tiebreakers.get(i).compareTo(o.tiebreakers.get(i));
             if (cmp != 0) return cmp;
         }
@@ -46,7 +44,6 @@ public final class HandResult implements Comparable<HandResult> {
 
     @Override
     public String toString() {
-        // Красивый вывод: Категория [Карта1, Карта2, ...]
         StringBuilder sb = new StringBuilder(rank.getTitle());
         if (!tiebreakers.isEmpty()) {
             sb.append(" [");

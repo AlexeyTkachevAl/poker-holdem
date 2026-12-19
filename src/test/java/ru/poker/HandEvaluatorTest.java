@@ -10,7 +10,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class HandEvaluatorTest {
 
-    // Утилита для быстрого создания карт (например, "AS" = Ace of Spades)
     private static List<Card> make(String... specs) {
         List<Card> cards = new ArrayList<>();
         for (String s : specs) {
@@ -80,7 +79,6 @@ class HandEvaluatorTest {
         HandResult r = HandEvaluator.evaluate(make("AH", "2S", "3D", "4C", "5H", "KS", "QD"));
         assertEquals(HandRank.STRAIGHT, r.getRank());
 
-        // Проверяем, что среди карт стрита есть Пятерка (значение 5)
         boolean hasFive = r.getTiebreakers().stream()
                 .anyMatch(card -> card.getRank().getValue() == 5);
         assertTrue(hasFive, "Стрит-колесо должно содержать Пятерку");
@@ -119,9 +117,7 @@ class HandEvaluatorTest {
 
     @Test
     void kickerResolvesTie() {
-        // У Игрока 1: Пара Тузов + кикер Король
         HandResult r1 = HandEvaluator.evaluate(make("AS", "AH", "KD", "QH", "JH", "2C", "3D"));
-        // У Игрока 2: Пара Тузов + кикер Дама (вместо короля дали десятку)
         HandResult r2 = HandEvaluator.evaluate(make("AC", "AD", "TH", "QH", "JH", "2C", "3D"));
 
         assertTrue(r1.compareTo(r2) > 0, "Пара тузов с королем должна бить пару тузов с десяткой");

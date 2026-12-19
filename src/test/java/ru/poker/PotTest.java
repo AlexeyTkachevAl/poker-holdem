@@ -32,7 +32,7 @@ class PotTest {
         Player b = new Player(1, "B", 100);
         Player c = new Player(2, "C", 100);
 
-        a.bet(50); // идет all-in на 50
+        a.bet(50);
         b.bet(100);
         c.bet(100);
 
@@ -41,9 +41,7 @@ class PotTest {
         assertEquals(250, pot.total());
         assertTrue(pot.getSidePots().size() >= 2, "Должны быть побочные банки");
 
-        // Первый банк (главный) должен быть на 150 (по 50 от каждого)
         assertEquals(150, pot.getSidePots().get(0).getAmount());
-        // Второй банк (побочный) на 100 (по 50 от b и c)
         assertEquals(100, pot.getSidePots().get(1).getAmount());
     }
 

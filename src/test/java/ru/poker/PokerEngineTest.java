@@ -5,6 +5,7 @@ import ru.poker.engine.*;
 import ru.poker.model.*;
 import ru.poker.player.PlayerStrategy;
 import ru.poker.player.RandomBotStrategy;
+import ru.poker.engine.GameException;
 
 import java.util.HashMap;
 import java.util.List;
@@ -61,7 +62,8 @@ class PokerEngineTest {
         PokerEngine e = makeEngine(7);
         Player p = e.getGame().getPlayers().get(0);
         e.getGame().setCurrentBet(100);
-        assertThrows(IllegalStateException.class,
+
+        assertThrows(GameException.class,
                 () -> e.applyAction(p, Action.check(0)));
     }
 
@@ -79,7 +81,9 @@ class PokerEngineTest {
         Player p = e.getGame().getPlayers().get(0);
         e.getGame().setCurrentBet(20);
         e.getGame().setMinRaise(20);
-        assertThrows(IllegalStateException.class,
+
+
+        assertThrows(GameException.class,
                 () -> e.applyAction(p, Action.raise(0, 25)));
     }
 

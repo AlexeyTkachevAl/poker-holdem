@@ -24,15 +24,11 @@ public class RandomBotStrategy implements PlayerStrategy {
         int choice = random.nextInt(100);
 
         if (toCall > 0) {
-            // Если нужно уравнять ставку
             if (choice < 20) return Action.fold(self.getId()); // 20% фолд
             if (choice < 80) return Action.call(self.getId()); // 60% колл
-            // 20% рейз. Ставим текущую ставку + минимальный шаг повышения
             return Action.raise(self.getId(), game.getCurrentBet() + game.getMinRaise());
         } else {
-            // Если ставка уже равна (можно чекнуть)
             if (choice < 60) return Action.check(self.getId()); // 60% чек
-            // Если рейзим, то минимум — это Большой блайнд
             int raiseAmount = Math.max(game.getBigBlind(), game.getMinRaise());
             return Action.raise(self.getId(), game.getCurrentBet() + raiseAmount);
         }
