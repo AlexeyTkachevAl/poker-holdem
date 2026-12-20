@@ -72,7 +72,6 @@ class DeckTest {
         List<Card> before = deck.snapshot();
         deck.shuffle();
         List<Card> after = deck.snapshot();
-        // Полное совпадение порядка при перемешивании 52 карт практически невозможно
         assertNotEquals(before, after);
     }
 
